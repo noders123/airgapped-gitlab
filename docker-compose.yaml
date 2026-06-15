@@ -1,0 +1,38 @@
+services:
+  gitlab:
+    image: 'gitlab/gitlab-ce:18.11.3-ce.0'
+    container_name: gitlab
+    restart: always
+    hostname: 'gitlab-server'
+    extra_hosts:
+      - "dc01.gitlab.lab:192.168.94.10"
+    environment:
+      GITLAB_OMNIBUS_CONFIG: |
+        external_url 'https://gitlab'
+        gitlab_rails['gitlab_shell_ssh_port'] = 2222
+        gitlab_rails['manage_backup_path'] = true
+        gitlab_rails['backup_path'] = "/var/opt/gitlab/backups"
+        gitlab_rails['backup_keep_time'] = 604800
+
+        nginx['redirect_http_to_https'] = true
+        nginx['ssl_certificate'] = "/etc/gitlab/ssl/gitlab-server.crt"
+        nginx['ssl_certificate_key'] = "/etc/gitlab/ssl/gitlab-server.key"
+
+        nginx['listen_port'] = 443
+        nginx['listen_https'] = true
+
+        letsencrypt['enable'] = false
+
+        nginx['proxy_set_headers'] = {
+          "X-Forwarded-Proto" => "https",
+          "X-Forwarded-Ssl" => "on"
+        }
+    ports:
+      - '80:80'
+      - '443:443'
+      - '2222:22'
+    volumes:
+      - './config:/etc/gitlab'
+      - './logs:/var/log/gitlab'
+      - './data:/var/opt/gitlab'
+    shm_size: '256m'

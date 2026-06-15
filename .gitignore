@@ -1,0 +1,13 @@
+# Runtime data & logs (GitLab persistent volumes)
+data/
+logs/
+
+# Secrets
+config/gitlab-secrets.json
+config/initial_root_password
+config/ssh_host_*
+config/ssl/
+
+# Local overrides
+*.local
+.env
